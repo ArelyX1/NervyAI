@@ -1,0 +1,202 @@
+# Relay SMTP de salida + Service + NetworkPolicy.
+# Las credenciales del smarthost van en el Secret `opensmtpd-relay`
+# (ver smtp-relay-secret.example.yaml). No las pongas en este ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opensmtpd-config
+  namespace: nervyai
+  annotations:
+    nervyai.io/organization: nervyai
+    nervyai.io/provider-service: smtp-relay
+    nervyai.io/description: Relay SMTP de salida reutilizable por cualquier aplicacion
+  labels:
+    component: smtp-relay
+    org: nervyai
+    provider: opensmtpd
+data:
+  ADMIN_EMAIL: noreply@nervyai.xyz
+  MAX_DEFERRED: "20"
+  MAX_MESSAGE_SIZE: 10M
+  QUEUE_TTL: 1d
+  RELAY_HOST: smtp-relay.brevo.com
+  RELAY_PORT: "587"
+  RELAY_SCHEME: smtp+tls
+  SMTP_HOSTNAME: mail.nervyai.xyz
+  SMTP_ALLOWED_NETS: "10.0.0.0/8 172.16.0.0/12 192.168.0.0/16"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opensmtpd
+  namespace: nervyai
+  annotations:
+    nervyai.io/organization: nervyai
+    nervyai.io/provider-service: smtp-relay
+    nervyai.io/description: Relay SMTP de salida reutilizable por cualquier aplicacion
+  labels:
+    app: opensmtpd
+    component: smtp-relay
+    org: nervyai
+    provider: opensmtpd
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: opensmtpd
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: opensmtpd
+        component: smtp-relay
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: smtpd
+          image: arelyxl/nervyai-smtpd:v1.1.1
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: opensmtpd-config
+            - secretRef:
+                name: opensmtpd-relay
+          ports:
+            - containerPort: 25
+              name: smtp
+            - containerPort: 587
+              name: submission
+          startupProbe:
+            tcpSocket:
+              port: smtp
+            failureThreshold: 30
+            periodSeconds: 2
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: smtp
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+              ephemeral-storage: 16Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+              ephemeral-storage: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["CHOWN", "DAC_OVERRIDE", "FOWNER", "SETGID", "SETUID", "NET_BIND_SERVICE", "SYS_CHROOT"]
+          volumeMounts:
+            - name: spool
+              mountPath: /var/spool/smtpd
+            - name: smtpd-config
+              mountPath: /etc/smtpd
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: spool
+          emptyDir:
+            sizeLimit: 128Mi
+        - name: smtpd-config
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: run
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: tmp
+          emptyDir:
+            sizeLimit: 8Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: opensmtpd
+  namespace: nervyai
+  annotations:
+    nervyai.io/organization: nervyai
+    nervyai.io/provider-service: smtp-relay
+    nervyai.io/description: Relay SMTP de salida reutilizable por cualquier aplicacion
+  labels:
+    app: opensmtpd
+    component: smtp-relay
+    org: nervyai
+    provider: opensmtpd
+spec:
+  type: ClusterIP
+  selector:
+    app: opensmtpd
+  ports:
+    - name: smtp
+      port: 25
+      targetPort: smtp
+    - name: submission
+      port: 587
+      targetPort: submission
+---
+# Solo permite inyectar correo desde rangos internos (igual que la config de
+# smtpd) y limita la salida a DNS y puertos SMTP del smarthost.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: opensmtpd
+  namespace: nervyai
+  labels:
+    app: opensmtpd
+    component: smtp-relay
+spec:
+  podSelector:
+    matchLabels:
+      app: opensmtpd
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 25
+        - protocol: TCP
+          port: 587
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Smarthost. Si usas otro proveedor, ajusta/elimina estos puertos.
+    - ports:
+        - protocol: TCP
+          port: 587
+        - protocol: TCP
+          port: 465

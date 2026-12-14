@@ -1,0 +1,367 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { APP_NAME } from '../lib/config';
+---
+
+<Layout title={`Change Password | ${APP_NAME}`}>
+  <main class="shell" id="shell" data-flow="false">
+    <header class="masthead">
+      <h1 class="title">Change Password</h1>
+      <p class="brand" id="brand-name">{APP_NAME}</p>
+    </header>
+
+    <div id="alert" class="alert" role="status" hidden></div>
+
+    <section class="panel idle" data-panel="idle">
+      <p class="waiting" aria-label="Esperando token">[<span class="cursor" aria-hidden="true">_</span>]</p>
+    </section>
+
+    <section class="panel" data-panel="loading" hidden>
+      <p class="statusline">status: <span class="dim">validating token...</span></p>
+    </section>
+
+    <section class="panel" data-panel="form" hidden>
+      <p class="statusline">token: <span class="ok">VALID</span></p>
+      <p class="notice" id="code-notice">Se enviará un código de verificación a tu correo.</p>
+      <form id="reset-form" novalidate>
+        <label class="field" id="code-field">
+          <span>código de verificación</span>
+          <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+            autocapitalize="off" spellcheck="false" maxlength="8" placeholder="000000" />
+          <small class="hint">un solo uso · vence en <span id="code-ttl">5</span> minutos</small>
+        </label>
+        <label class="field">
+          <span>nueva contraseña</span>
+          <input id="new-password" name="new-password" type="password" autocomplete="new-password"
+            minlength="8" maxlength="128" required />
+        </label>
+        <label class="field">
+          <span>confirmar contraseña</span>
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password"
+            minlength="8" maxlength="128" required />
+        </label>
+        <p class="hint">mínimo <span id="min-length">12</span> caracteres.</p>
+        <div class="actions">
+          <button class="btn" type="submit">[ cambiar contraseña ]</button>
+          <button class="linkbtn" id="resend" type="button" hidden>reenviar código</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel" data-panel="done" hidden>
+      <p class="statusline">status: <span class="ok">OK</span></p>
+      <p>Contraseña actualizada correctamente.</p>
+      <p><a id="login-link" href="/" hidden>continuar al inicio de sesión &gt;</a></p>
+    </section>
+
+    <section class="panel" data-panel="error" hidden>
+      <p class="statusline">status: <span class="err">ERROR</span></p>
+      <p id="error-text">Token inválido.</p>
+    </section>
+
+    <div class="chrome" id="chrome" hidden>
+      <hr />
+      <footer class="footer">NervyAI &middot; secure password reset</footer>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { ApiError, recoveryApi } from '../lib/api';
+  import {
+    APP_NAME,
+    CHALLENGE_PATH,
+    COMPLETE_PATH,
+    LEGACY_RESET,
+    LOGIN_URL,
+    PASSWORD_MIN_LENGTH,
+    SEAL_PUBLIC_KEY,
+    SIGNING_PUBLIC_KEY,
+    TOKEN_AUDIENCE,
+  } from '../lib/config';
+  import { inspectToken, sealPayload } from '../lib/crypto';
+
+  const TOKEN_RE = /^[A-Za-z0-9._~-]{20,4096}$/;
+
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+  const shell = byId<HTMLElement>('shell');
+  const chrome = byId<HTMLElement>('chrome');
+  const panels = document.querySelectorAll<HTMLElement>('[data-panel]');
+  const alertBox = byId<HTMLElement>('alert');
+  const codeNotice = byId<HTMLElement>('code-notice');
+  const codeField = byId<HTMLElement>('code-field');
+  const codeInput = byId<HTMLInputElement>('code');
+  const codeTtl = byId<HTMLElement>('code-ttl');
+  const resetForm = byId<HTMLFormElement>('reset-form');
+  const newPassword = byId<HTMLInputElement>('new-password');
+  const confirmPassword = byId<HTMLInputElement>('confirm-password');
+  const resendButton = byId<HTMLButtonElement>('resend');
+  const errorText = byId<HTMLElement>('error-text');
+  const loginLink = byId<HTMLAnchorElement>('login-link');
+
+  let token = '';
+  let signed = false;
+  let cooldownTimer: number | undefined;
+
+  byId<HTMLElement>('brand-name').textContent = APP_NAME;
+  byId<HTMLElement>('min-length').textContent = String(PASSWORD_MIN_LENGTH);
+  newPassword.minLength = PASSWORD_MIN_LENGTH;
+  document.title = `Change Password | ${APP_NAME}`;
+  if (LOGIN_URL) {
+    loginLink.href = LOGIN_URL;
+    loginLink.hidden = false;
+  }
+
+  function showPanel(name: string): void {
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== name;
+    });
+    const flow = name !== 'idle';
+    shell.dataset.flow = String(flow);
+    chrome.hidden = !flow;
+  }
+
+  function showAlert(kind: 'error' | 'ok', message: string): void {
+    alertBox.textContent = message;
+    alertBox.dataset.kind = kind;
+    alertBox.hidden = false;
+  }
+
+  function clearAlert(): void {
+    alertBox.hidden = true;
+    alertBox.textContent = '';
+  }
+
+  function errorMessage(error: unknown): string {
+    if (error instanceof ApiError) return error.message;
+    if (error instanceof Error) return error.message;
+    return 'Ocurrió un error inesperado. Intenta de nuevo.';
+  }
+
+  function fail(message: string): void {
+    errorText.textContent = message;
+    showPanel('error');
+  }
+
+  function setBusy(button: HTMLButtonElement, busy: boolean, label?: string): void {
+    button.disabled = busy;
+    button.dataset.label ??= button.textContent ?? '';
+    button.textContent = busy ? (label || 'procesando...') : button.dataset.label;
+  }
+
+  function maskEmail(value: string): string {
+    const email = value.trim();
+    const at = email.indexOf('@');
+    if (at < 1) return '';
+    const user = email.slice(0, at);
+    const domain = email.slice(at + 1);
+    const visible = user.slice(0, Math.min(2, user.length));
+    return `${visible}${'*'.repeat(Math.max(2, user.length - visible.length))}@${domain}`;
+  }
+
+  function randomHex(bytes: number): string {
+    const buffer = new Uint8Array(bytes);
+    crypto.getRandomValues(buffer);
+    return Array.from(buffer, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function startCooldown(seconds: number): void {
+    window.clearInterval(cooldownTimer);
+    let remaining = Math.max(0, Math.trunc(seconds));
+    resendButton.hidden = false;
+    resendButton.disabled = true;
+    resendButton.textContent = `reenviar en ${remaining}s`;
+    cooldownTimer = window.setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        window.clearInterval(cooldownTimer);
+        resendButton.disabled = false;
+        resendButton.textContent = 'reenviar código';
+        return;
+      }
+      resendButton.textContent = `reenviar en ${remaining}s`;
+    }, 1000);
+  }
+
+  async function requestCode(): Promise<void> {
+    clearAlert();
+    resendButton.hidden = false;
+    resendButton.disabled = true;
+    try {
+      const response = await recoveryApi.challenge(token, CHALLENGE_PATH);
+      const seconds = response.expires_in ?? 300;
+      codeTtl.textContent = String(Math.max(1, Math.ceil(seconds / 60)));
+      const destination = maskEmail(response.destination || '');
+      codeNotice.textContent = destination
+        ? `Código enviado a ${destination}.`
+        : 'Código de verificación enviado a tu correo.';
+      showPanel('form');
+      codeInput.focus();
+      startCooldown(response.retry_after ?? 60);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      if (status === 401 || status === 403 || status === 404 || status === 410) {
+        fail(errorMessage(error));
+        return;
+      }
+      showPanel('form');
+      showAlert('error', errorMessage(error));
+      startCooldown(60);
+    }
+  }
+
+  async function handleToken(raw: string): Promise<void> {
+    token = raw;
+    clearAlert();
+    showPanel('loading');
+
+    try {
+      const check = await inspectToken(token, {
+        signingPublicKey: SIGNING_PUBLIC_KEY,
+        audience: TOKEN_AUDIENCE,
+      });
+
+      if (!check.ok) {
+        fail(check.reason);
+        return;
+      }
+
+      if (check.signed) {
+        signed = true;
+        codeField.hidden = false;
+        await requestCode();
+        return;
+      }
+
+      if (!LEGACY_RESET || token.length < 20) {
+        fail('Token inválido o expirado.');
+        return;
+      }
+
+      signed = false;
+      codeField.hidden = true;
+      codeNotice.textContent = 'Token válido. Define tu nueva contraseña.';
+      showPanel('form');
+      newPassword.focus();
+    } catch (error) {
+      fail(errorMessage(error));
+    }
+  }
+
+  function qs(name: string): string {
+    return (new URLSearchParams(window.location.search).get(name) || '').trim();
+  }
+
+  function hashToken(): string {
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    return (hash.get('token') || hash.get('reset_token') || '').trim();
+  }
+
+  function qsToken(): string {
+    return qs('reset_token') || qs('token') || qs('ticket') || hashToken();
+  }
+
+  function pathToken(): string {
+    const segments = window.location.pathname.split('/').filter(Boolean);
+    return segments.length === 1 ? segments[0] : '';
+  }
+
+  function scrubUrl(): void {
+    const url = new URL(window.location.href);
+    ['token', 'reset_token', 'ticket', 'code'].forEach((key) => url.searchParams.delete(key));
+    const hash = new URLSearchParams(url.hash.slice(1));
+    ['token', 'reset_token', 'ticket', 'code'].forEach((key) => hash.delete(key));
+    const search = url.searchParams.toString();
+    const fragment = hash.toString();
+    window.history.replaceState(
+      {},
+      '',
+      `/${search ? `?${search}` : ''}${fragment ? `#${fragment}` : ''}`,
+    );
+  }
+
+  resendButton.addEventListener('click', () => {
+    if (resendButton.disabled) return;
+    void requestCode();
+  });
+
+  codeInput.addEventListener('input', () => {
+    codeInput.value = codeInput.value.replace(/\D/g, '');
+  });
+
+  resetForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearAlert();
+
+    if (signed) {
+      const code = codeInput.value.replace(/\D/g, '');
+      if (code.length < 4 || code.length > 8) {
+        showAlert('error', 'Escribe el código que llegó a tu correo.');
+        codeInput.focus();
+        return;
+      }
+    }
+    if (newPassword.value.length < PASSWORD_MIN_LENGTH) {
+      showAlert('error', `La contraseña debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`);
+      newPassword.focus();
+      return;
+    }
+    if (newPassword.value.length > 128) {
+      showAlert('error', 'La contraseña no puede superar los 128 caracteres.');
+      newPassword.focus();
+      return;
+    }
+    if (newPassword.value !== confirmPassword.value) {
+      showAlert('error', 'Las contraseñas no coinciden.');
+      confirmPassword.focus();
+      return;
+    }
+
+    const button = resetForm.querySelector('button[type="submit"]') as HTMLButtonElement;
+    setBusy(button, true, 'enviando...');
+    try {
+      if (signed) {
+        const sealed = await sealPayload(
+          {
+            v: 1,
+            token,
+            code: codeInput.value.replace(/\D/g, ''),
+            new_password: newPassword.value,
+            ts: Math.floor(Date.now() / 1000),
+            nonce: randomHex(16),
+          },
+          SEAL_PUBLIC_KEY,
+        );
+        await recoveryApi.complete(sealed, COMPLETE_PATH);
+      } else {
+        await recoveryApi.legacyReset(token, newPassword.value);
+      }
+
+      token = '';
+      codeInput.value = '';
+      newPassword.value = '';
+      confirmPassword.value = '';
+      scrubUrl();
+      showPanel('done');
+    } catch (error) {
+      showAlert('error', errorMessage(error));
+      if (signed && error instanceof ApiError && [401, 403, 410].includes(error.status)) {
+        resendButton.hidden = false;
+        resendButton.disabled = false;
+        resendButton.textContent = 'reenviar código';
+      }
+    } finally {
+      setBusy(button, false);
+    }
+  });
+
+  const initialToken = qsToken() || pathToken();
+  if (initialToken && TOKEN_RE.test(initialToken)) {
+    scrubUrl();
+    void handleToken(initialToken);
+  } else {
+    if (initialToken) scrubUrl();
+    showPanel('idle');
+  }
+</script>

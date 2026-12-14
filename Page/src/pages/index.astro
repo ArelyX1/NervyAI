@@ -1,0 +1,72 @@
+---
+import NervyAICanvas from '../components/NervyAICanvas.astro';
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content="NervyAI by Arelyxl" />
+		<title>NervyAI by Arelyxl</title>
+	</head>
+	<body>
+		<NervyAICanvas />
+		<main class="content">
+			<h1 class="title">
+				NervyAI
+				<span class="by">by Arelyxl</span>
+			</h1>
+		</main>
+	</body>
+</html>
+
+<style>
+	:global(body) {
+		margin: 0;
+		background: #03010f;
+		font-family: 'Courier New', ui-monospace, monospace;
+		color: #e8ecff;
+		overflow-x: hidden;
+		min-height: 100%;
+	}
+	:global(html) {
+		height: 100%;
+	}
+	.content {
+		position: relative;
+		z-index: 1;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		text-align: center;
+		padding: 2rem;
+		gap: 2rem;
+	}
+	.title {
+		font-size: clamp(2.5rem, 9vw, 7rem);
+		font-weight: 900;
+		letter-spacing: 0.05em;
+		color: #ffffff;
+		text-shadow:
+			0 0 12px rgba(0, 229, 255, 0.9),
+			0 0 44px rgba(0, 229, 255, 0.45);
+		line-height: 1;
+	}
+	.title .by {
+		display: block;
+		font-size: clamp(0.8rem, 2.4vw, 1.3rem);
+		font-weight: 700;
+		letter-spacing: 0.55em;
+		text-indent: 0.55em;
+		color: #ff2ea6;
+		text-shadow:
+			0 0 12px rgba(255, 46, 166, 0.9),
+			0 0 44px rgba(255, 46, 166, 0.45);
+		margin-top: 0.75rem;
+	}
+</style>

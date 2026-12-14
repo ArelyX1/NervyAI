@@ -1,0 +1,147 @@
+---
+// Three.js ASCII art canvas component
+---
+
+<div id="nervyai-canvas"></div>
+<script>
+	import * as THREE from 'three';
+
+	const TONES = [
+		new THREE.Color('#00e5ff'),
+		new THREE.Color('#ff2ea6'),
+		new THREE.Color('#3dff8e'),
+		new THREE.Color('#ffb02e'),
+		new THREE.Color('#8b5bff'),
+	];
+
+	const FONT = {
+		N: ['████ ', '█   █', '████ ', '█  █ ', '█   █', '█   █', '█   █'],
+		E: ['████ ', '█   █', '█    ', '████ ', '█    ', '█   █', '████ '],
+		R: ['████ ', '█   █', '█   █', '████ ', '█ █  ', '█   █', '█   █'],
+		V: ['█   █', '█   █', '█   █', '█   █', '█ █ █', ' █ █ ', '  █  '],
+		Y: ['█   █', '█   █', ' █ █ ', '  █  ', '  █  ', '  █  ', '  █  '],
+		A: [' ███ ', '█   █', '█████', '█   █', '█   █', '█   █', '█   █'],
+		I: ['█████', '  █  ', '  █  ', '  █  ', '  █  ', '  █  ', '█████'],
+	};
+
+	const ART = 'NERVYAI';
+	const CHARS = ART.split('');
+	const ROWS = 7;
+	const COLS = 5;
+	const BLOCK = 0.8;
+	const PITCH = 1;
+	const ADVANCE = COLS * PITCH + 1;
+
+	function buildScene() {
+		const scene = new THREE.Scene();
+		scene.background = new THREE.Color(0x04001a);
+
+		const group = new THREE.Group();
+		const meshes = [];
+
+		const totalWidth = CHARS.length * ADVANCE - 1;
+		const height = ROWS * PITCH;
+
+		CHARS.forEach((ch, i) => {
+			const rows = FONT[ch];
+			if (!rows) return;
+			rows.forEach((rowStr, r) => {
+				for (let c = 0; c < rowStr.length; c++) {
+					if (rowStr[c] !== '█') continue;
+					const mesh = new THREE.Mesh(
+						new THREE.BoxGeometry(BLOCK, BLOCK, BLOCK),
+						new THREE.MeshBasicMaterial({
+							color: TONES[i % TONES.length],
+						}),
+					);
+					mesh.position.set(
+						i * ADVANCE - (CHARS.length * ADVANCE) / 2 + c * PITCH + COLS / 2,
+						r * PITCH - height / 2 + BLOCK / 2,
+						0,
+					);
+					mesh.userData.phase = Math.random() * Math.PI * 2;
+					group.add(mesh);
+					meshes.push(mesh);
+				}
+			});
+		});
+
+		const margin = 2.5;
+		const cam = new THREE.OrthographicCamera(
+			-totalWidth / 2 - margin,
+			totalWidth / 2 + margin,
+			height / 2 + margin,
+			-height / 2 - margin,
+			0.1,
+			100,
+		);
+		cam.position.z = 10;
+
+		function updateCamera(aspect: number) {
+			const halfHeightBound = height / 2 + margin;
+			const halfWidthBound = totalWidth / 2 + margin;
+			if (halfWidthBound / aspect <= halfHeightBound) {
+				cam.left = -halfWidthBound;
+				cam.right = halfWidthBound;
+				cam.top = halfWidthBound / aspect;
+				cam.bottom = -halfWidthBound / aspect;
+			} else {
+				cam.top = halfHeightBound;
+				cam.bottom = -halfHeightBound;
+				cam.left = -halfHeightBound * aspect;
+				cam.right = halfHeightBound * aspect;
+			}
+			cam.updateProjectionMatrix();
+		}
+		updateCamera(window.innerWidth / window.innerHeight);
+
+		const renderer = new THREE.WebGLRenderer({ antialias: true });
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+		renderer.setSize(window.innerWidth, window.innerHeight);
+		renderer.domElement.style.display = 'block';
+		renderer.domElement.style.position = 'fixed';
+		renderer.domElement.style.inset = '0';
+		renderer.domElement.style.zIndex = '0';
+		document.getElementById('nervyai-canvas').appendChild(renderer.domElement);
+
+		const clock = new THREE.Clock();
+		let rafId = 0;
+
+		function animate() {
+			rafId = requestAnimationFrame(animate);
+			const t = clock.getElapsedTime();
+			meshes.forEach((m) => {
+				m.position.y = Math.sin(t * 1.6 + m.userData.phase) * 0.35;
+			});
+			renderer.render(scene, cam);
+		}
+		animate();
+
+		function onResize() {
+			renderer.setSize(window.innerWidth, window.innerHeight);
+			updateCamera(window.innerWidth / window.innerHeight);
+		}
+		window.addEventListener('resize', onResize);
+
+		return function cleanup() {
+			cancelAnimationFrame(rafId);
+			window.removeEventListener('resize', onResize);
+			renderer.dispose();
+			renderer.domElement.remove();
+		};
+	}
+
+	let cleanup = null;
+	function init() {
+		cleanup = buildScene();
+	}
+	init();
+</script>
+
+<style>
+	#nervyai-canvas {
+		position: fixed;
+		inset: 0;
+		pointer-events: none;
+	}
+</style>

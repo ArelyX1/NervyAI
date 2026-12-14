@@ -1,0 +1,27 @@
+[package]
+name = "nervyai-recovery"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Backend de referencia del flujo de recuperacion de contrasena de NervyAI"
+
+[dependencies]
+axum = "0.7"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+p256 = { version = "0.13", features = ["ecdsa", "ecdh"] }
+sha2 = "0.10"
+hkdf = "0.12"
+aes-gcm = "0.10"
+hmac = "0.12"
+base64 = "0.22"
+rand = "0.8"
+hex = "0.4"
+subtle = "2"
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "hostname"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

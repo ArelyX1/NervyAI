@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nervyai-page
+  namespace: "nervyai"
+  labels:
+    app: nervyai-page
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nervyai-page
+  template:
+    metadata:
+      labels:
+        app: nervyai-page
+    spec:
+      containers:
+      - name: nervyai-page
+        image: arelyxl/nervyai-page:v1.0
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 250m
+            memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nervyai-page-service
+  namespace: "nervyai"
+spec:
+  type: NodePort
+  selector:
+    app: nervyai-page
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30000
