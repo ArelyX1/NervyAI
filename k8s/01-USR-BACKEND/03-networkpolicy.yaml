@@ -1,0 +1,75 @@
+# Least-privilege network access for the backend and Valkey.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nervyai-usr-backend
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-backend
+    app.kubernetes.io/part-of: nervyai
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nervyai-usr-backend
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: nervyai
+      ports:
+        - protocol: TCP
+          port: 8000
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nai-usr
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nervyai-usr-valkey
+      ports:
+        - protocol: TCP
+          port: 6379
+    # Google Identity Services / JWKS verification.
+    - ports:
+        - protocol: TCP
+          port: 443
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nervyai-usr-valkey
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-valkey
+    app.kubernetes.io/part-of: nervyai
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nervyai-usr-valkey
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nervyai-usr-backend
+      ports:
+        - protocol: TCP
+          port: 6379

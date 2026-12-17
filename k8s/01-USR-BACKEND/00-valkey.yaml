@@ -1,0 +1,111 @@
+# Valkey cache for nervyai-usr-backend.
+# The password lives in the Secret `nervyai-usr-valkey-secret`.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nervyai-usr-valkey
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-valkey
+    app.kubernetes.io/component: cache
+    app.kubernetes.io/part-of: nervyai
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nervyai-usr-valkey
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nervyai-usr-valkey
+        app.kubernetes.io/component: cache
+        app.kubernetes.io/part-of: nervyai
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: valkey
+          image: valkey/valkey:8-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              exec valkey-server \
+                --requirepass "$VALKEY_PASSWORD" \
+                --appendonly yes \
+                --appendfsync everysec \
+                --dir /data \
+                --save 900 1
+          env:
+            - name: VALKEY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nervyai-usr-valkey-secret
+                  key: VALKEY_PASSWORD
+          ports:
+            - name: valkey
+              containerPort: 6379
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - valkey-cli --no-auth-warning -a "$VALKEY_PASSWORD" ping 2>/dev/null | grep -q PONG
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - valkey-cli --no-auth-warning -a "$VALKEY_PASSWORD" ping 2>/dev/null | grep -q PONG
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nervyai-usr-valkey
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-valkey
+    app.kubernetes.io/component: cache
+    app.kubernetes.io/part-of: nervyai
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nervyai-usr-valkey
+  ports:
+    - name: valkey
+      port: 6379
+      targetPort: valkey

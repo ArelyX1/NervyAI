@@ -1,0 +1,132 @@
+# nervyai-usr-backend: GraphQL API for nai-usr.
+#
+# Required Secrets:
+#   nai-usr-secret                 -> DATABASE_URL
+#   nervyai-usr-backend-secret     -> JWT_SECRET_KEY, VALKEY_URL
+#
+# The image is built from backend/app/Dockerfile.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nervyai-usr-backend
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-backend
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: nervyai
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nervyai-usr-backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nervyai-usr-backend
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: nervyai
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: backend
+          image: arelyxl/nervyai-usr-backend:v0.3.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ENVIRONMENT
+              value: production
+            - name: CORS_ORIGINS
+              value: https://nervyai.xyz,https://books.nervyai.xyz,https://mbooks.nervyai.xyz
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: nai-usr-secret
+                  key: DATABASE_URL
+            - name: JWT_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nervyai-usr-backend-secret
+                  key: JWT_SECRET_KEY
+            - name: GOOGLE_CLIENT_ID
+              value: 571273298378-cq35rvjs9hq5l1uj7r38b9amid5le3h3.apps.googleusercontent.com
+            - name: VALKEY_URL
+              valueFrom:
+                secretKeyRef:
+                  name: nervyai-usr-backend-secret
+                  key: VALKEY_URL
+          ports:
+            - name: http
+              containerPort: 8000
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nervyai-usr-backend
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-usr-backend
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: nervyai
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nervyai-usr-backend
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

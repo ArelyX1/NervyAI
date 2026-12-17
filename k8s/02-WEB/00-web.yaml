@@ -1,0 +1,87 @@
+# nervyai-web: static NervyAI web page served by nginx.
+#
+# Image: arelyxl/nervyai-web (built from web/Dockerfile, linux/arm64).
+# Exposed on NodePort 30000.
+#
+# NOTE: k8s/page-deploy.yaml still declares a Service that also claims
+# nodePort 30000. Remove or change one of them before applying both.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nervyai-web
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-web
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: nervyai
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nervyai-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nervyai-web
+        app.kubernetes.io/component: frontend
+        app.kubernetes.io/part-of: nervyai
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: web
+          image: arelyxl/nervyai-web:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 80
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nervyai-web-service
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nervyai-web
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/part-of: nervyai
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: nervyai-web
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30000
+      protocol: TCP

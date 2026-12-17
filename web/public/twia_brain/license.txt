@@ -1,0 +1,11 @@
+Model Information:
+* title:	Twia brain
+* source:	https://sketchfab.com/3d-models/twia-brain-2b8f582932574213a8914667b9c74c12
+* author:	Zore (https://sketchfab.com/Zore_yippe)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Twia brain" (https://sketchfab.com/3d-models/twia-brain-2b8f582932574213a8914667b9c74c12) by Zore (https://sketchfab.com/Zore_yippe) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

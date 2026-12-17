@@ -1,0 +1,153 @@
+# nai-usr: central user/identity database for NervyAI.
+#
+# Image: TimescaleDB HA for PostgreSQL 17.12, includes TimescaleDB 2.32.3,
+# PostGIS and the usual PostgreSQL extensions. The image runs as the
+# `postgres` user (UID/GID 1000) and keeps PGDATA under /home/postgres/pgdata.
+#
+# The Secret `nai-usr-secret` is NOT stored in this repo. Create it first:
+#
+#   kubectl -n nervyai create secret generic nai-usr-secret \
+#     --from-literal=POSTGRES_DB=nai-usr \
+#     --from-literal=POSTGRES_USER=nervyai \
+#     --from-literal=POSTGRES_PASSWORD='<strong-password>' \
+#     --from-literal=DATABASE_URL='postgres://nervyai:<strong-password>@nai-usr-db:5432/nai-usr'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nai-usr-data
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nai-usr
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: nervyai
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nai-usr-db
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nai-usr
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: nervyai
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nai-usr
+      app.kubernetes.io/component: database
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nai-usr
+        app.kubernetes.io/component: database
+        app.kubernetes.io/part-of: nervyai
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: postgres
+          image: timescale/timescaledb-ha:pg17.12-ts2.32.3
+          imagePullPolicy: IfNotPresent
+          args:
+            - postgres
+            - -c
+            - listen_addresses=*
+          envFrom:
+            - secretRef:
+                name: nai-usr-secret
+          env:
+            - name: PGDATA
+              value: /home/postgres/pgdata/data
+            - name: PGSOCKET
+              value: /var/run/postgresql
+            - name: PGPORT
+              value: "5432"
+            - name: POSTGRES_INITDB_ARGS
+              value: "--data-checksums"
+          ports:
+            - name: postgres
+              containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /home/postgres/pgdata
+            - name: dshm
+              mountPath: /dev/shm
+          startupProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -p "$PGPORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -p "$PGPORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            exec:
+              command:
+                - sh
+                - -c
+                - pg_isready -h 127.0.0.1 -p "$PGPORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: nai-usr-data
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nai-usr-db
+  namespace: nervyai
+  labels:
+    app.kubernetes.io/name: nai-usr
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: nervyai
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: nai-usr
+    app.kubernetes.io/component: database
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflare-book
+  namespace: "nervyai"
+  labels:
+    app: cloudflared-book-tunnel
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cloudflared-book-tunnel
+  template:
+    metadata:
+      labels:
+        app: cloudflared-book-tunnel
+    spec:
+      hostNetwork: true
+      dnsPolicy: Default
+      containers:
+        - name: cloudflared-book
+          image: cloudflare/cloudflared:2024.12.2
+          imagePullPolicy: IfNotPresent
+          args:
+            - --config
+            - /etc/cloudflared/config.yml
+            - tunnel
+            - --no-autoupdate
+            - run
+            - --token
+            - eyJhIjoiYjk2ZjE2YTY0ZDc5OTJhN2E2OGJjMmRlYjIxNzc1MTUiLCJ0IjoiOGIzNDVjMjgtY2I3OS00ZWE4LTg0ZTMtZGY0OTlmZDJmYjdiIiwicyI6Ik5XTTJNbVk1WXpVdFkyUmlNaTAwTURWaUxUazBNRGN0WW1Sa05qaGxOak5pTjJVMSJ9
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          volumeMounts:
+            - mountPath: /etc/cloudflared/config.yml
+              name: tunnel-config
+              subPath: config.yml
+      volumes:
+        - name: tunnel-config
+          configMap:
+            name: cloudflare-book-tunnel-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cloudflare-book-tunnel-config
+  namespace: "nervyai"
+data:
+  config.yml: |
+    ingress:
+      - hostname: nervyai.xyz
+        service: http://10.0.0.147:30000
+      - hostname: books.nervyai.xyz
+        service: http://10.0.0.147:32012
+      - hostname: mbooks.nervyai.xyz
+        service: http://10.0.0.147:30080
+      - hostname: service.nervyai.xyz
+        service: http://10.0.0.147:30003
+      - service: http_status:404

@@ -1,0 +1,1015 @@
+---
+import NeuronBackground from "../components/NeuronBackground";
+import NervyLogo from "../components/NervyLogo";
+import MusicOscilloscope from "../components/visuals/MusicOscilloscope";
+---
+
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Mono:wght@400;700&family=VT323&display=swap"
+			rel="stylesheet"
+		/>
+		<title>NervyAI · Ticketing</title>
+	</head>
+	<body>
+		<main class="stage">
+			<NeuronBackground client:only="react" />
+
+			<div id="boot-overlay" class="boot-overlay" aria-live="polite">
+				<div class="boot-window">
+					<div class="window-titlebar boot-titlebar">
+						<span class="window-title">system_boot.log</span>
+						<span class="window-buttons"><i>_</i><i>□</i><i>×</i></span>
+					</div>
+					<div class="boot-body">
+						<pre id="boot-log" class="boot-log"></pre>
+						<div class="boot-progress">
+							<div class="boot-progress-row">
+								<span class="boot-progress-label">Progreso</span>
+								<span id="boot-percent" class="boot-percent">0%</span>
+							</div>
+							<div class="boot-bar" aria-hidden="true">
+								<span id="boot-bar-fill" class="boot-bar-fill"></span>
+							</div>
+							<div id="boot-bar-text" class="boot-bar-text">[------------------------------]   0%</div>
+						</div>
+						<div class="boot-status"><span id="boot-cursor" class="boot-cursor">█</span><span id="boot-label"> CARGANDO MODULOS...</span></div>
+					</div>
+				</div>
+			</div>
+			<div class="tint" aria-hidden="true"></div>
+			<div class="halftone" aria-hidden="true"></div>
+			<div class="scanlines" aria-hidden="true"></div>
+			<div class="spray spray-a" aria-hidden="true"></div>
+			<div class="spray spray-b" aria-hidden="true"></div>
+			<div class="spray spray-c" aria-hidden="true"></div>
+			<div class="glitch-slices" aria-hidden="true"></div>
+
+			<div class="windows" aria-hidden="true">
+				<div class="win pop neural-logo-win" style="left:1%;top:4%;width:min(20vw, 34vh);aspect-ratio:1/1;animation-delay:0.2s;">
+					<div class="window-titlebar"><span class="window-title">neural_field.exe</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+					<div class="win-content logo-slot">
+						<NervyLogo client:load delayMs={900} transitionSrc="/logo/logo-animation.mp4" />
+					</div>
+				</div>
+				<div class="win pop" style="left:62%;top:2%;width:14vw;height:10vh;animation-delay:7.6s;">
+					<div class="window-titlebar"><span class="window-title">sigmoid.dat</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:74%;top:18%;width:24vw;height:34vh;animation-delay:7.0s;">
+					<div class="window-titlebar"><span class="window-title">tickets.db</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:38%;top:8%;width:10vw;height:8vh;animation-delay:9.2s;">
+					<div class="window-titlebar"><span class="window-title">tracker.log</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:4%;top:52%;width:18vw;height:22vh;animation-delay:7.9s;">
+					<div class="window-titlebar"><span class="window-title">dendrite.map</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:46%;top:38%;width:26vw;height:16vh;animation-delay:8.6s;">
+					<div class="window-titlebar"><span class="window-title">output.bin</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:28%;top:66%;width:12vw;height:18vh;animation-delay:9.8s;">
+					<div class="window-titlebar"><span class="window-title">axon.trace</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:54%;top:60%;width:36vw;height:26vh;animation-delay:8.2s;">
+					<div class="window-titlebar"><span class="window-title">weights.cfg</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+					<div class="win-content win-content--flush">
+						<MusicOscilloscope client:only="react" src="/music/DAPHNI%20-%20Poly.mp3" />
+					</div>
+				</div>
+				<div class="win pop" style="left:82%;top:58%;width:9vw;height:7vh;animation-delay:10.4s;">
+					<div class="window-titlebar"><span class="window-title">membrane.v</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win pop" style="left:18%;top:28%;width:20vw;height:9vh;animation-delay:9.0s;">
+					<div class="window-titlebar"><span class="window-title">synapse.log</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win ghost pop" style="left:86%;top:4%;width:8vw;height:6vh;animation-delay:10.8s;">
+					<div class="window-titlebar"><span class="window-title">loss.tmp</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+				<div class="win ghost pop" style="left:44%;top:24%;width:16vw;height:7vh;animation-delay:9.5s;">
+					<div class="window-titlebar"><span class="window-title">bias.bin</span><span class="window-buttons"><i>_</i><i>□</i><i>×</i></span></div>
+				</div>
+			</div>
+
+			<header class="hud hud-top">
+				<span class="meta">EST. MMXXVI</span>
+			</header>
+
+			<div class="taskbar" aria-hidden="true">
+				<span class="start">▣ Inicio</span>
+				<span class="task active">neural_field.exe</span>
+				<span class="task">tickets.db</span>
+				<span class="clock">23:07</span>
+			</div>
+		</main>
+		<script>
+			const LOG = `DMAR: RMRR base: 0x000000aaf45000 end: 0x000000aaf5bfff
+CPU1 is up
+e820: [mem 0xb0000000-0xf80f7fff] available for PCI devices
+smpboot: CPU 3 is now offline
+IOThunderboltSwitch::i2cWriteDWord - status = 0xe00002ed
+Base memory trampoline at [ffff979680063000] 63000 size 24576
+ACPI: MCFG 0x00000000ACDF7000 00003C (v01 SuperCRA TP-N11   00001140 PTEC 00000002)
+  DMA zone: 72 pages reserved
+Security policy loaded: Safety net for Time Machine (TMSafetyNet)
+BRK [0x44a215000, 0x44a215fff] PGTABLE
+BRK [0x44a214000, 0x44a214fff] PGTABLE
+calling mpo_policy_init for TMSafetyNet
+HackNetACPICPU: ProcessorId=4 LocalApicId=3 Enabled
+Inode-cache hash table entries: 1048576 (order: 11, 8388608 bytes)
+BIOS-e820: [mem 0x00000000aa249000-0x00000000acbfefff] reserved
+HackNetACPICPU: ProcessorId=3 LocalApicId=1 Enabled
+BTCOEXIST off
+smpboot: Allowing 8 CPUs, 4 hotplug CPUs
+BIOS-e820: [mem 0x000000000008c000-0x000000000009ffff] reserved
+ cache: parent cpu2 should not be sleeping
+random: fast init done
+ACPI: PCCT 0x00000000ACDDA000 00006E (v05 SuperCRA TP-N11   00001140 PTEC 00000002)
+IO80211Controller::dataLinkLayerAttachComplete():  adding HackNetEFINVRAM notification
+IOAPIC[0]: apic_id 2, version 32, address 0xfec00000, GSI 0-39
+BRK [0x44a213000, 0x44a213fff] PGTABLE
+ACPI: SSDT 0x00000000ACDE1000 000152 (v01 SuperCRA Rmv_Batt 00001000 INTL 20120711)
+NODE_DATA(0) allocated [mem 0x44dffc000-0x44dffffff]
+Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
+ACPI: APIC 0x00000000ACDF8000 000098 (v01 SuperCRA TP-N11 00001140 PTEC 00000002)
+SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=8, Nodes=1
+DMAR: DRHD base: 0x000000fed90000 flags: 0x0
+BIOS-e820: [mem 0x0000000000100000-0x00000000aa248fff] usable
+... event mask:             000000070000000f
+Using GB pages for direct mapping
+AirPort: Link Up on en1
+ACPI: System State [S0 S3 S4 S5] (S3)
+  node   0: [mem 0x0000000100000000-0x000000044dffffff]
+reserve setup_data: [mem 0x00000000f80f8000-0x00000000f80f8fff] reserved
+RCU restricting CPUs from NR_CPUS=128 to nr_cpu_ids=8.
+ACPI: XSDT 0x00000000ACDFE1C0 0000EC (v01 SuperCRA TP-N11   00001140 PTEC 00000002)
+ACPI: SSDT 0x00000000ACDDB000 000394 (v02 SuperCRA CppcTabl 00001000 INTL 20120711)
+MacAuthEvent en1 Auth result for: 00:60:64:1e:e9:e4 MAC AUTH succeeded
+reserve setup_data: [mem 0x0000000000100000-0x00000000a2034017] usable
+hpet clockevent registered
+e820: update [mem 0xa2034018-0xa2044057] usable ==> usable
+IOThunderboltSwitch::i2cWriteDWord - status = 0xe00002ed
+x86: Booting SMP configuration:
+ACPI: LAPIC_NMI (acpi_id[0x01] high edge lint[0x1])
+Last level iTLB entries: 4KB 64, 2MB 8, 4MB 8
+  00000-9FFFF write-back`;
+
+			const logEl = document.getElementById('boot-log');
+			const overlay = document.getElementById('boot-overlay');
+			const label = document.getElementById('boot-label');
+			const stage = document.querySelector('.stage');
+
+			// Pause window-pop animations until boot is ready.
+			stage?.classList.add('booting');
+
+			// Log reveal is paced by loading progress so it reaches 100% together.
+			const lines = LOG.split('\n');
+			let shownLines = 0;
+			const renderLog = (pct) => {
+				if (!logEl) return;
+				const count = Math.min(lines.length, Math.floor((Math.max(0, Math.min(100, pct)) / 100) * lines.length));
+				if (count === shownLines) return;
+				shownLines = count;
+				logEl.textContent = lines.slice(0, count).join('\n');
+				logEl.scrollTop = logEl.scrollHeight;
+			};
+
+			// APT-style progress bar (bottom of boot window).
+			const barFill = document.getElementById('boot-bar-fill');
+			const barText = document.getElementById('boot-bar-text');
+			const pctEl = document.getElementById('boot-percent');
+			let shownPct = 0;
+			let targetPct = 0;
+			const renderBar = (pct) => {
+				const p = Math.max(0, Math.min(100, Math.round(pct)));
+				const width = 30;
+				const filled = Math.round((p / 100) * width);
+				const empty = width - filled;
+				const bar = '[' + '#'.repeat(filled) + '.'.repeat(empty) + ']';
+				if (barText) barText.textContent = `${bar} ${String(p).padStart(3, ' ')}%`;
+				if (pctEl) pctEl.textContent = `${p}%`;
+				if (barFill) barFill.style.width = `${p}%`;
+			};
+			renderBar(0);
+			renderLog(0);
+			// Ease the displayed value toward real progress so it feels like apt.
+			const smooth = () => {
+				if (shownPct < targetPct) {
+					shownPct = Math.min(targetPct, shownPct + Math.max(0.25, (targetPct - shownPct) * 0.12));
+					renderBar(shownPct);
+				}
+				// Log follows displayed progress (stretches to 100%).
+				renderLog(shownPct);
+				requestAnimationFrame(smooth);
+			};
+			requestAnimationFrame(smooth);
+			// Nudge progress while waiting so it never feels stuck at 0 (caps at 99).
+			const nudge = setInterval(() => {
+				if (targetPct < 99) targetPct = Math.max(targetPct, Math.min(99, targetPct + 0.35));
+			}, 250);
+			// Signal-based handoff:
+			// - start main animation 1s before the boot window disappears
+			// - then fade/remove the window and unpause window-pop animations
+			let mainStarted = false;
+			const startMain = () => {
+				if (mainStarted) return;
+				mainStarted = true;
+				window.dispatchEvent(new CustomEvent('nervy:boot-complete'));
+			};
+
+			let bootRemoved = false;
+			const removeBootWindow = () => {
+				if (bootRemoved) return;
+				bootRemoved = true;
+				overlay?.removeEventListener('transitionend', onBootFadeDone);
+				overlay?.remove();
+				stage?.classList.remove('booting');
+				stage?.classList.add('booted');
+				window.dispatchEvent(new CustomEvent('nervy:boot-window-removed'));
+			};
+
+			const onBootFadeDone = (e: Event) => {
+				if ((e as TransitionEvent).propertyName !== 'opacity') return;
+				removeBootWindow();
+			};
+			overlay?.addEventListener('transitionend', onBootFadeDone);
+
+			const reduced =
+				window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+			const finish = () => {
+				if (!overlay || overlay.classList.contains('done')) return;
+				targetPct = 100;
+				shownPct = 100;
+				renderBar(100);
+				renderLog(100);
+				clearInterval(nudge);
+				if (label) label.textContent = ' MODULOS LISTOS. INICIANDO...';
+
+				// Start the main (3D) animation now, keep loader visible 2.5s more.
+				startMain();
+				setTimeout(() => {
+					overlay.classList.add('done');
+					if (reduced) removeBootWindow();
+				}, 2500);
+			};
+
+			window.addEventListener('nervy:boot-progress', (e) => {
+				const p = Number((e as CustomEvent).detail?.progress ?? 0);
+				targetPct = Math.max(targetPct, p);
+				if (p >= 100) {
+					targetPct = 100;
+					finish();
+				}
+			});
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--paper: #e9ebdf;
+		--ink: #18251b;
+		--moss: #4f6a55;
+		--moss-dim: rgba(24, 37, 27, 0.28);
+		--mono: "Space Mono", ui-monospace, monospace;
+		--pixel: "VT323", ui-monospace, monospace;
+		--marker: "Permanent Marker", "Comic Sans MS", cursive;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	html,
+	body {
+		margin: 0;
+		height: 100%;
+		background: var(--paper);
+		color: var(--ink);
+		overflow: hidden;
+	}
+
+	.stage {
+		position: fixed;
+		inset: 0;
+		background:
+			radial-gradient(ellipse at 50% 42%, #f4f5ec 0%, #e9ebdf 58%, #d8ddcd 100%);
+		filter: contrast(1.04);
+	}
+
+	.stage canvas {
+		display: block;
+	}
+
+	.stage astro-island {
+		position: absolute;
+		inset: 0;
+		display: block;
+	}
+
+	.tint {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background:
+			radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0) 42%, rgba(71, 96, 73, 0.2) 100%);
+		mix-blend-mode: multiply;
+	}
+
+	.halftone {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background-image: radial-gradient(rgba(24, 37, 27, 0.2) 0.6px, transparent 0.7px);
+		background-size: 4px 4px;
+		mix-blend-mode: multiply;
+		opacity: 0.5;
+	}
+
+	.scanlines {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: repeating-linear-gradient(
+			0deg,
+			rgba(24, 37, 27, 0.08) 0 1px,
+			transparent 1px 3px
+		);
+		mix-blend-mode: multiply;
+		animation: scan-move 6s linear infinite;
+	}
+
+	@keyframes scan-move {
+		to {
+			transform: translateY(3px);
+		}
+	}
+
+	.spray {
+		position: absolute;
+		pointer-events: none;
+		border-radius: 50%;
+		filter: blur(18px);
+		opacity: 0.16;
+		background: radial-gradient(circle, var(--ink) 0%, transparent 70%);
+		mix-blend-mode: multiply;
+	}
+
+	.spray-a {
+		width: 340px;
+		height: 260px;
+		left: -80px;
+		top: 18%;
+	}
+
+	.spray-b {
+		width: 420px;
+		height: 320px;
+		right: -120px;
+		bottom: 6%;
+	}
+
+	.spray-c {
+		width: 220px;
+		height: 180px;
+		left: 42%;
+		top: -60px;
+		opacity: 0.09;
+	}
+
+	.glitch-slices {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		mix-blend-mode: multiply;
+		opacity: 0.45;
+	}
+
+	.glitch-slices::before,
+	.glitch-slices::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		height: 12px;
+		background: rgba(24, 37, 27, 0.2);
+	}
+
+	.glitch-slices::before {
+		animation: slice-a 3.2s steps(2) infinite;
+	}
+
+	.glitch-slices::after {
+		height: 6px;
+		animation: slice-b 2.4s steps(2) infinite;
+	}
+
+	@keyframes slice-a {
+		0% { top: 18%; }
+		20% { top: 62%; }
+		40% { top: 40%; }
+		60% { top: 75%; }
+		80% { top: 10%; }
+		100% { top: 18%; }
+	}
+
+	@keyframes slice-b {
+		0% { top: 80%; }
+		25% { top: 33%; }
+		50% { top: 56%; }
+		75% { top: 21%; }
+		100% { top: 80%; }
+	}
+
+	.windows {
+		position: absolute;
+		inset: 0 0 36px 0;
+		pointer-events: none;
+		z-index: 4;
+	}
+
+	.win {
+		position: absolute;
+		border: 2px solid rgba(24, 37, 27, 0.75);
+		box-shadow: 3px 3px 0 rgba(24, 37, 27, 0.12);
+		background: rgba(233, 235, 223, 0.015);
+		min-width: 0;
+		overflow: hidden;
+	}
+	.win.ghost {
+		opacity: 0.5;
+		border-style: dashed;
+		box-shadow: none;
+	}
+	/* old-internet virus popup pop-in */
+	.win.pop {
+		opacity: 0;
+		transform: scale(0.7);
+		animation: win-pop 0.18s steps(2, end) forwards;
+		animation-play-state: paused;
+	}
+	/* start window pop animations only after boot window is removed */
+	.stage.booted .win.pop {
+		animation-play-state: running;
+	}
+	.win.pop::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: repeating-linear-gradient(
+			0deg,
+			rgba(24, 37, 27, 0.06) 0 2px,
+			transparent 2px 4px
+		);
+		opacity: 0;
+		pointer-events: none;
+	}
+	@keyframes win-pop {
+		0%   { opacity: 0; transform: scale(0.6) translate(-8px, 6px); filter: invert(0); }
+		30%  { opacity: 1; transform: scale(1.04) translate(3px, -2px); filter: invert(1); }
+		55%  { opacity: 1; transform: scale(0.98) translate(-2px, 1px); filter: invert(0); }
+		75%  { opacity: 1; transform: scale(1.01) translate(1px, 0); filter: invert(0.15); }
+		100% { opacity: 1; transform: scale(1) translate(0, 0); filter: none; }
+	}
+
+	.window-titlebar {
+		height: 24px;
+		background: var(--ink);
+		color: var(--paper);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 6px 0 10px;
+		font-family: var(--pixel);
+		font-size: 17px;
+		letter-spacing: 0.04em;
+	}
+
+	.win .window-titlebar {
+		position: absolute;
+		top: -2px;
+		left: -2px;
+		right: -2px;
+		z-index: 2;
+	}
+	.win-content {
+		position: absolute;
+		inset: 24px 0 0 0;
+		display: grid;
+		place-items: center;
+		padding: 10px;
+		overflow: hidden;
+	}
+	.win-content--flush {
+		padding: 0;
+		display: block;
+		place-items: stretch;
+		background: transparent;
+		pointer-events: auto;
+	}
+	.win-content--flush :global(.music-spectrogram),
+	.win-content--flush :global(.music-oscilloscope),
+	.win-content--flush :global(canvas) {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.logo-slot {
+		padding: 10px;
+		overflow: hidden;
+		/* blurred/translucent backdrop only behind the logo area */
+		background: rgba(233, 235, 223, 0.22);
+		-webkit-backdrop-filter: blur(8px) saturate(0.85);
+		backdrop-filter: blur(8px) saturate(0.85);
+	}
+	.logo-slot::before {
+		content: "";
+		position: absolute;
+		inset: 12%;
+		background: radial-gradient(ellipse at center, rgba(245, 246, 238, 0.75) 0%, rgba(233, 235, 223, 0.35) 45%, rgba(233, 235, 223, 0) 75%);
+		filter: blur(10px);
+		pointer-events: none;
+	}
+	.logo-slot :global(.nervy-logo),
+	.logo-slot :global(canvas) {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		height: 100%;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+	}
+	.neural-logo-win {
+		background: rgba(233, 235, 223, 0.02);
+		/* keep the logo window square-ish so the 1:1 logo fits cleanly */
+		aspect-ratio: 1 / 1;
+	}
+
+	.window-buttons {
+		display: flex;
+		gap: 3px;
+	}
+
+	.window-buttons i {
+		width: 17px;
+		height: 15px;
+		border: 1px solid var(--paper);
+		display: grid;
+		place-items: center;
+		font-style: normal;
+		font-size: 12px;
+		line-height: 1;
+		background: rgba(233, 235, 223, 0.12);
+	}
+
+	.hud {
+		position: absolute;
+		left: 40px;
+		right: 40px;
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		pointer-events: none;
+	}
+
+	.hud-top {
+		top: 56px;
+	}
+
+	.hud-bottom {
+		bottom: 38px;
+		left: 300px;
+		right: 300px;
+		align-items: center;
+		justify-content: center;
+		gap: 22px;
+	}
+
+	.wordmark {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+	}
+
+	.wordmark-main {
+		font-family: var(--marker);
+		font-size: 46px;
+		line-height: 0.95;
+		letter-spacing: 0.01em;
+		text-transform: uppercase;
+		color: var(--ink);
+		transform: rotate(-2.5deg);
+		display: inline-block;
+		position: relative;
+		text-shadow: 3px 3px 0 rgba(24, 37, 27, 0.14);
+	}
+
+	.wordmark-main .slash {
+		color: var(--moss);
+	}
+
+	.glitch {
+		position: relative;
+	}
+
+	.glitch::before,
+	.glitch::after {
+		content: attr(data-text);
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0.65;
+	}
+
+	.glitch::before {
+		color: var(--ink);
+		transform: translate(-2px, 0);
+		clip-path: inset(20% 0 55% 0);
+		animation: glitch-a 2.4s steps(2) infinite;
+	}
+
+	.glitch::after {
+		color: var(--moss);
+		transform: translate(2px, 0);
+		clip-path: inset(60% 0 10% 0);
+		animation: glitch-b 1.9s steps(2) infinite;
+	}
+
+	@keyframes glitch-a {
+		0%, 100% { clip-path: inset(20% 0 55% 0); transform: translate(-2px, 0); }
+		25% { clip-path: inset(5% 0 70% 0); transform: translate(2px, 0); }
+		50% { clip-path: inset(55% 0 20% 0); transform: translate(-3px, 0); }
+		75% { clip-path: inset(35% 0 45% 0); transform: translate(1px, 0); }
+	}
+
+	@keyframes glitch-b {
+		0%, 100% { clip-path: inset(60% 0 10% 0); transform: translate(2px, 0); }
+		30% { clip-path: inset(30% 0 40% 0); transform: translate(-2px, 0); }
+		60% { clip-path: inset(10% 0 65% 0); transform: translate(3px, 0); }
+	}
+
+	.wordmark-sub {
+		font-family: var(--pixel);
+		font-size: 19px;
+		letter-spacing: 0.14em;
+		text-transform: lowercase;
+		color: var(--moss);
+		opacity: 0.9;
+		margin-left: 4px;
+	}
+
+	.meta {
+		font-family: var(--pixel);
+		font-size: 18px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--moss);
+		opacity: 0.9;
+	}
+
+	.sticker {
+		position: absolute;
+		right: 46px;
+		top: 54px;
+		transform: rotate(7deg);
+		border: 2px solid var(--ink);
+		padding: 5px 10px;
+		font-family: var(--marker);
+		font-size: 17px;
+		line-height: 0.95;
+		text-align: center;
+		text-transform: uppercase;
+		background: var(--paper);
+		box-shadow: 3px 3px 0 var(--ink);
+		pointer-events: none;
+	}
+
+	.ascii-tag {
+		position: absolute;
+		left: 38px;
+		bottom: 76px;
+		margin: 0;
+		font-family: var(--pixel);
+		font-size: 14px;
+		line-height: 1;
+		white-space: pre;
+		color: var(--ink);
+		opacity: 0.5;
+		pointer-events: none;
+	}
+
+	.taskbar {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 30px;
+		background: var(--ink);
+		color: var(--paper);
+		font-family: var(--pixel);
+		font-size: 17px;
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 0 6px;
+		border-top: 2px solid #000;
+	}
+
+	.start {
+		background: var(--paper);
+		color: var(--ink);
+		padding: 0 10px;
+		height: 22px;
+		display: flex;
+		align-items: center;
+		border: 1px solid #000;
+		box-shadow: inset 1px 1px 0 #fff, inset -1px -1px 0 #777;
+	}
+
+	.task {
+		height: 22px;
+		display: flex;
+		align-items: center;
+		padding: 0 10px;
+		border: 1px solid rgba(233, 235, 223, 0.4);
+		border-bottom: 0;
+	}
+
+	.task.active {
+		background: rgba(233, 235, 223, 0.16);
+	}
+
+	.clock {
+		margin-left: auto;
+		height: 22px;
+		display: flex;
+		align-items: center;
+		padding: 0 10px;
+		border: 1px solid rgba(233, 235, 223, 0.4);
+	}
+
+	.cv-overlay {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		mix-blend-mode: difference;
+		opacity: 0;
+		transition: opacity 0.35s ease;
+	}
+
+	.cv-box {
+		position: absolute;
+		border: 1px solid #ffffff;
+		background: rgba(255, 255, 255, 0.92);
+		will-change: transform, width, height, opacity;
+	}
+
+	.cv-box::before,
+	.cv-box::after {
+		content: "";
+		position: absolute;
+		width: 9px;
+		height: 9px;
+		border: 1px solid #ffffff;
+	}
+
+	.cv-box::before {
+		top: -3px;
+		left: -3px;
+		border-right: 0;
+		border-bottom: 0;
+	}
+
+	.cv-box::after {
+		right: -3px;
+		bottom: -3px;
+		border-left: 0;
+		border-top: 0;
+	}
+
+	.cv-tag {
+		position: absolute;
+		top: -15px;
+		left: -1px;
+		font-family: var(--pixel);
+		font-size: 13px;
+		letter-spacing: 0.05em;
+		color: #ffffff;
+		white-space: nowrap;
+	}
+
+	.cv-cross {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: 11px;
+		height: 11px;
+		transform: translate(-50%, -50%);
+	}
+
+	.cv-cross::before,
+	.cv-cross::after {
+		content: "";
+		position: absolute;
+		background: #ffffff;
+	}
+
+	.cv-cross::before {
+		left: 0;
+		right: 0;
+		top: 5px;
+		height: 1px;
+	}
+
+	.cv-cross::after {
+		top: 0;
+		bottom: 0;
+		left: 5px;
+		width: 1px;
+	}
+
+	.cv-bar-track {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: -5px;
+		height: 2px;
+		background: rgba(255, 255, 255, 0.3);
+	}
+
+	.cv-bar {
+		display: block;
+		height: 100%;
+		width: 50%;
+		background: #ffffff;
+	}
+
+	.cv-scan {
+		position: absolute;
+		left: 10%;
+		right: 10%;
+		height: 1px;
+		background: #ffffff;
+		opacity: 0.8;
+		animation: cv-scan 4.5s linear infinite;
+	}
+
+	@keyframes cv-scan {
+		0% { top: 14%; }
+		50% { top: 82%; }
+		100% { top: 14%; }
+	}
+
+	.boot-overlay {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		background: transparent;
+		z-index: 30;
+		pointer-events: none;
+		transition: opacity 0.35s ease, transform 0.35s ease;
+	}
+	.boot-overlay.done {
+		opacity: 0;
+		transform: scale(1.01);
+	}
+	.boot-window {
+		position: relative;
+		width: min(760px, calc(100vw - 48px));
+		max-height: min(460px, calc(100vh - 120px));
+		border: 2px solid rgba(24, 37, 27, 0.75);
+		box-shadow: 6px 6px 0 rgba(24, 37, 27, 0.14), 0 0 0 1px rgba(233,235,223,0.35);
+		background: rgba(238, 240, 228, 0.28);
+		-webkit-backdrop-filter: blur(10px) saturate(0.8);
+		backdrop-filter: blur(10px) saturate(0.8);
+		color: var(--ink);
+		pointer-events: auto;
+		overflow: hidden;
+	}
+	.boot-titlebar {
+		position: relative;
+		left: auto; right: auto; top: auto;
+	}
+	/* Fallback when backdrop blur is unsupported: keep the window readable
+	   instead of turning fully transparent. */
+	@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+		.logo-slot { background: rgba(233, 235, 223, 0.72); }
+		.boot-window { background: rgba(238, 240, 228, 0.85); }
+	}
+	.boot-body {
+		padding: 14px 16px 16px;
+		font-family: var(--pixel);
+		background: linear-gradient(180deg, rgba(233, 235, 223, 0.25), rgba(233, 235, 223, 0.05));
+	}
+	.boot-log {
+		margin: 0;
+		max-height: 280px;
+		overflow: auto;
+		white-space: pre-wrap;
+		font-family: var(--pixel);
+		font-size: 16px;
+		line-height: 1.25;
+		color: #24362a;
+		text-shadow: 0 0 1px rgba(47, 74, 55, 0.18);
+	}
+	.boot-progress {
+		margin-top: 12px;
+		font-family: var(--pixel);
+	}
+	.boot-progress-row {
+		display: flex;
+		justify-content: space-between;
+		font-size: 16px;
+		color: #2a3d2f;
+		margin-bottom: 4px;
+	}
+	.boot-bar {
+		height: 10px;
+		border: 1px solid rgba(24, 37, 27, 0.55);
+		background: rgba(24, 37, 27, 0.08);
+		padding: 1px;
+	}
+	.boot-bar-fill {
+		display: block;
+		height: 100%;
+		width: 0%;
+		background: #2f4a37;
+		box-shadow: inset 0 0 0 1px rgba(233,235,223,0.2);
+		transition: width 0.12s linear;
+	}
+	.boot-bar-text {
+		margin-top: 6px;
+		font-size: 16px;
+		color: #2a3d2f;
+		white-space: pre;
+		letter-spacing: 0.5px;
+	}
+	.boot-status {
+		margin-top: 10px;
+		font-size: 18px;
+		color: var(--ink);
+		border-top: 1px solid rgba(24, 37, 27, 0.25);
+		padding-top: 8px;
+	}
+	.boot-cursor {
+		animation: blink 0.8s steps(1) infinite;
+	}
+	@keyframes blink { 50% { opacity: 0; } }
+
+	@media (prefers-reduced-motion: reduce) {
+		.cv-overlay,
+		.glitch-slices,
+		.scanlines {
+			display: none;
+		}
+	}
+
+	@media (max-width: 900px) {
+		.win {
+			max-width: 42vw;
+		}
+		.win.ghost {
+			display: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.hud {
+			left: 26px;
+			right: 26px;
+		}
+
+		.hud-top {
+			top: 50px;
+		}
+
+		.hud-bottom {
+			bottom: 42px;
+		}
+
+		.window {
+			inset: 8px;
+		}
+
+		.wordmark-main {
+			font-size: 32px;
+		}
+
+		.sticker,
+		.ascii-tag,
+		.meta,
+		.task:not(.active) {
+			display: none;
+		}
+	}
+</style>

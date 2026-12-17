@@ -1,0 +1,15 @@
+strawberry-graphql[fastapi]==0.345.4
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+sqlalchemy[asyncio]==2.1.10
+asyncpg==0.32.0
+pyjwt==2.15.1
+casbin==1.43.0
+# Redis-protocol client; the deployed cache service is Valkey, not Redis.
+redis==8.2.1
+python-dotenv==1.2.4
+argon2-cffi==25.1.0
+cryptography==51.0.1
+bip39==0.0.2
+py-sr25519-bindings==0.2.4
+base58==2.2.0
